@@ -287,7 +287,10 @@ Claude Code. The shared scientific skills live in the public
 checked out as the submodule `agent-skills/.agents/scientific-agents`; each
 entry in `skills/` is a relative link `../scientific-agents/skills/<name>`.
 Edit, commit and push those skills in the submodule, then commit the new
-submodule revision here. `frontend-design` stays in this package.
+submodule revision here. `frontend-design` is Anthropic's official plugin,
+installed in Claude Code with
+`claude plugin install frontend-design@claude-plugins-official`; Codex and
+OpenCode do not see it.
 Clone with `git clone --recurse-submodules`, or run `git submodule update
 --init` in an existing clone. Install only this package to share skills without changing
 either client's provider, permissions, model, or runtime configuration:
