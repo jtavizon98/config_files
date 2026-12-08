@@ -287,7 +287,7 @@ Claude Code. The shared scientific skills live in the public
 checked out as the submodule `agent-skills/.agents/scientific-agents`; each
 entry in `skills/` is a relative link `../scientific-agents/skills/<name>`.
 Edit, commit and push those skills in the submodule, then commit the new
-submodule revision here. `relay` and `frontend-design` stay in this package.
+submodule revision here. `frontend-design` stays in this package.
 Clone with `git clone --recurse-submodules`, or run `git submodule update
 --init` in an existing clone. Install only this package to share skills without changing
 either client's provider, permissions, model, or runtime configuration:
@@ -315,10 +315,9 @@ Rollback restores the prior source locations and exact links from the migration
 record; do not overwrite unrelated skills or runtime state.
 
 These workflows are instruction-only. Scientific coding scales its trace to
-the task. Relay requires an assigned target and existing authority; installing
-it does not start workers or approve actions. Unblocker keeps an assigned
-executor moving through Herdr waits and routes questions to the relay; it
-never answers permission prompts.
+the task. Installing a skill does not start workers or approve actions.
+Unblocker keeps an assigned executor moving through Herdr waits and routes
+questions to the channel the user chose; it never answers permission prompts.
 
 ### Herdr configuration
 
