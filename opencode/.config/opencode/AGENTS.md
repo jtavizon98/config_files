@@ -58,8 +58,8 @@ coordination, integration and final validation with the primary. Use the
 subagents and model/effort controls actually exposed by the active harness.
 Never shell out to a model the harness exposes natively: when a native model
 fits but its effort cannot be set, use it at the effort the harness gives and
-report that. The shell routes under Dispatch are a fallback for models outside
-the harness. Check effective routes when possible.
+report that. For models outside the harness, [routes to other models](#routes-to-other-models)
+prefers a native cross-harness tool and falls back to the shell. Check effective routes when possible.
 
 Select the most available model and effort likely to complete each bounded task
 correctly. Availability means cost **per completed task**, repeated-use limits
@@ -71,41 +71,25 @@ around physics does not itself make a physics judgment. Review
 physics/numerical conclusions with the `council` skill (one strong model per
 reachable provider) and retain the human domain owner's approval.
 
-The council members are Opus high and Sol xhigh
-(CritPt v2 hard subset: 58% and 68% below), one
+The council members are Opus high and GPT-6.1 Sol xhigh
+(CritPt v2 hard subset: 58% and 68% below; GPT-6.1 rather than 6.2 by the
+user's choice, 2026-12-11), one
 fresh session each, including for the final review pass. Report an unreachable
 provider instead of substituting another model. Check a configured delegate's
 model before dispatch. Respect current usage headroom; a usage-limit failure is
 not evidence of a capability failure.
 
-## OpenCode subagent defaults
-
-Use the routes below, for default delegation. These defaults do not change
-the primary session's model or effort.
-
-| Agent         | Model                       | Effort                        |
-| ------------- | --------------------------- | ----------------------------- |
-| explore       | `openai/gpt-6-luna`         | Provider default; no override |
-| vision-reader | `openai/gpt-6-luna`         | Provider default; no override |
-| worker        | `openai/gpt-6.1-sol`        | Provider default; no override |
-| copy-reviewer | `openai/gpt-6-astra#medium` | medium                        |
-
-The configured defaults apply when dispatch omits a model override. Do not
-invent a fixed effort or benchmark score for the provider default. The
-copy-reviewer row is the user's explicit Astra exception for that OpenCode
-subagent only; it does not set copy review in other harnesses, and it is not a
-reason to use Astra for routine implementation, visual inspection, or physics
-review.
-
 ## Evidence for routing
 
 Intelligence Index v5.0 (broad, noisy prior), CritPt v2 (Hard Subset;
 external physics proxy), and weighted USD per Intelligence Index task (API
-benchmark cost, not subscription usage). Checked 2026-10-30. The v5 Index,
+benchmark cost, not subscription usage). Checked 2026-10-30; the GPT-6.2 Sol
+and Astra rows were read on 2026-11-19 under Index v5.0.1. The v5 Index,
 CritPt v2 and task costs use different evaluations from the previous v4.3.2
 table; do not compare their values across versions. Numbers are measured at
 the listed effort, not success probabilities for this task. CritPt percentages
-are rounded as displayed in AA's pairwise comparisons. `—` means unverified
+are rounded as displayed in AA's pairwise comparisons, which show one decimal
+for the GPT-6.2 rows. `—` means unverified
 benchmark evidence or no grounded personal rating. Taste and alignment are
 tentative 0–10 judgments, distinct from AA scores. Alignment means fidelity to
 the intended outcome and existing decisions, including when clarification is
@@ -122,9 +106,16 @@ needed.
 | GPT-6.1 Sol       | medium |          46 |            65% |   0.36 |     — |         — |
 | GPT-6.1 Sol       | high   |          50 |            68% |   0.59 |     — |         — |
 | GPT-6.1 Sol       | xhigh  |          52 |            68% |   0.76 |     5 |         5 |
-| GPT-6 Astra       | low    |          43 |            60% |   1.42 |     — |         — |
-| GPT-6 Astra       | medium |          51 |            71% |   2.73 |     7 |       7.5 |
-| GPT-6 Astra       | high   |          55 |            72% |   3.24 |     — |         — |
+| GPT-6.2 Sol       | low    |          41 |          58.0% |   0.18 |     — |         — |
+| GPT-6.2 Sol       | medium |          53 |          64.0% |   0.41 |     — |         — |
+| GPT-6.2 Sol       | high   |          55 |          61.5% |   0.56 |     — |         — |
+| GPT-6.2 Sol       | xhigh  |          56 |          62.5% |   0.65 |     5 |         5 |
+| GPT-6.2 Sol       | max    |          57 |          62.5% |   1.01 |     — |         — |
+| GPT-6.2 Astra     | low    |          46 |          61.0% |   0.66 |     — |         — |
+| GPT-6.2 Astra     | medium |          57 |          67.5% |   1.62 |     7 |       7.5 |
+| GPT-6.2 Astra     | high   |          60 |          71.5% |   2.07 |     — |         — |
+| GPT-6.2 Astra     | xhigh  |          62 |          70.5% |   2.52 |     — |         — |
+| GPT-6.2 Astra     | max    |          62 |          71.5% |   4.00 |     — |         — |
 | Claude Haiku 5.5  | low    |          19 |              — |   0.04 |     — |         — |
 | Claude Haiku 5.5  | medium |          25 |            30% |   0.09 |     — |         — |
 | Claude Haiku 5.5  | high   |          30 |            43% |   0.16 |     — |         — |
@@ -138,17 +129,19 @@ needed.
 | Claude Opus 5.5   | high   |          52 |            58% |   3.46 |     9 |         8 |
 | Claude Opus 5.5   | xhigh  |          57 |            63% |   6.05 |     — |         — |
 
-AA sources, checked 2026-10-30:
+AA sources, checked 2026-10-30 (GPT-6.2 Sol and Astra: 2026-11-19):
 
 - [Index v5 methodology and version change](https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5).
 - Luna: [low](https://artificialanalysis.ai/models/gpt-6-luna-low),
   [medium](https://artificialanalysis.ai/models/gpt-6-luna-medium),
   [high/xhigh](https://artificialanalysis.ai/models/comparisons/gpt-6-luna-high-vs-gpt-6-luna-xhigh),
   [max and Sonnet medium](https://artificialanalysis.ai/models/comparisons/claude-sonnet-5-5-medium-vs-gpt-6-luna).
-- Sol: [low/medium](https://artificialanalysis.ai/models/comparisons/gpt-6-1-sol-low-vs-gpt-6-1-sol-medium),
-  [high/xhigh](https://artificialanalysis.ai/models/comparisons/gpt-6-1-sol-high-vs-gpt-6-1-sol-xhigh).
-- [Astra and Opus effort comparison](https://artificialanalysis.ai/models/releases/comparisons),
-  [Astra high/medium](https://artificialanalysis.ai/models/comparisons/gpt-6-astra-high-vs-gpt-6-astra-medium),
+- GPT-6.2 Sol and Astra: [all efforts](https://artificialanalysis.ai/models/comparisons/gpt-6-2-sol-vs-gpt-6-2-astra),
+  [Sol Index](https://artificialanalysis.ai/models/gpt-6-2-sol),
+  [Astra Index](https://artificialanalysis.ai/models/gpt-6-2-astra),
+  [Astra efforts](https://artificialanalysis.ai/models/releases/comparisons).
+- Opus: [effort comparison on 2026-10-30](https://artificialanalysis.ai/models/releases/comparisons)
+  (the page has since moved to newer releases),
   [Opus low/medium](https://artificialanalysis.ai/models/comparisons/claude-opus-5-5-low-vs-claude-opus-5-5-medium),
   [Opus high/xhigh](https://artificialanalysis.ai/models/comparisons/claude-opus-5-5-high-vs-claude-opus-5-5-xhigh).
 - Haiku: [low](https://artificialanalysis.ai/models/claude-haiku-5-5-low),
@@ -162,7 +155,12 @@ Sonnet and Opus rows use AA's adaptive reasoning variants labelled "Default
 Fallback". Verified CritPt v2 hard-subset values were unavailable for Luna low,
 Luna medium and Haiku low in the accessible pages; those cells stay `—` rather
 than carrying forward CritPt v1 scores. Some cached comparisons still show v4;
-only explicitly v5/v2 evidence is used here. Personal ratings are unchanged.
+only explicitly v5/v2 evidence is used here. The GPT-6.2 rows replace GPT-6 Astra;
+their Index values are v5.0.1 while the other rows are v5.0, so compare across
+that boundary with care. The GPT-6.1 Sol rows stay while the council uses it. The taste and alignment
+ratings on the GPT-6.2 Sol xhigh and Astra medium rows are carried over from
+their predecessors and not yet re-rated; the other personal ratings are
+unchanged.
 
 ## Dispatch
 
@@ -198,20 +196,21 @@ only explicitly v5/v2 evidence is used here. Personal ratings are unchanged.
   it. Report default, inherited or overridden routes honestly. An effort the
   harness cannot set is not a reason to leave it.
 
-### Shell routes
+### Routes to other models
 
-Native subagents are the default. Use a shell route only to reach a model the
-harness does not expose: a cheaper suitable model from another family, a
-different-family reviewer, or a named capability no native model has. Leaving
-the harness costs little, but never use it to change the effort of a model
-available natively.
+Prefer native routes. Use the harness's own subagents for its models, and a
+native tool that starts another harness's agent (T3 Code has one, for example)
+for other model families. Use a shell route only when no native tool reaches
+the model: a cheaper suitable model from another family, a different-family
+reviewer, or a named capability no native model has. Never leave the harness to
+change the effort of a model available natively.
 
 - OpenAI subscription models: `opencode run -m 'openai/<model>#<effort>'
 '<brief>'`, for example `openai/gpt-6.1-sol#high`. Omit `#<effort>` when
   using the provider default. List current IDs with `opencode models`.
 - Claude models from a non-Claude harness:
   `claude -p --model <model> --effort <level> '<brief>'`.
-- Run from the delegate's owned working directory. The shell delegate gets the
-  same brief, ownership and permission rules as a native subagent; it is a
-  separate agent, so report its route and treat its output as delegate
-  evidence, not verified fact.
+- Run from the delegate's owned working directory. Whatever the route, the
+  delegate gets the same brief, ownership and permission rules as a native
+  subagent; it is a separate agent, so report its route and treat its output
+  as delegate evidence, not verified fact.

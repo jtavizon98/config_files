@@ -17,6 +17,7 @@ and are not managed by this repository.
 
 The application packages include:
 
+- `agent-prefs` (per-skill preferences for the agent skills)
 - `agent-skills`
 - `alacritty`
 - `claude`
