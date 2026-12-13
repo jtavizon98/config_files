@@ -236,13 +236,11 @@ override, use `claude --autocompact auto`.
 
 OpenCode's `opencode/.config/opencode/AGENTS.md` is the shared global instruction
 source for OpenCode and Codex. `codex/.codex/AGENTS.md` links to that source;
-both installed global paths resolve to the same file. The routing table keeps
-AA's effort-specific Index, CritPt and cost per task separate from Jairo's
-tentative taste/alignment scores. Each harness uses its own subagent and model
-controls; OpenCode agent defaults do not dictate Codex dispatch. Models a
-harness does not expose are reached through `opencode run` or `claude -p`, as
-described under the file's shell routes. The user's
-primary model and effort remain their choice.
+both installed global paths resolve to the same file. Keep the user's
+primary model and effort. For delegates, use each harness's native controls,
+then native cross-harness tools before any permitted shell fallback. The
+[benchmark reference](opencode/.config/opencode/model-routing-evidence.md)
+separates measured scores and costs from personal ratings.
 
 For the standard Codex home, preview and install with:
 
@@ -272,8 +270,8 @@ Use a fresh OpenCode session to verify changed skill discovery; checkpoint
 active work before restarting any existing process.
 
 Subagent model defaults use the OpenAI subscription; OpenCode Go is no longer
-subscribed. The role/effort table in `opencode/.config/opencode/AGENTS.md` owns
-the routing policy, and `opencode.jsonc` plus `agents/*.md` configure it. A model
+subscribed. [Global instructions](opencode/.config/opencode/AGENTS.md) own
+routing policy. `opencode.jsonc` and `agents/*.md` configure OpenCode. A model
 without a `#variant` deliberately uses provider-default effort. Run `opencode
 reload` if the running service still reports old routes, then validate with
 `opencode debug agents`; existing child sessions retain their stored model

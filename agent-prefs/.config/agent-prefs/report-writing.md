@@ -1,17 +1,13 @@
-# report-writing: Jairo's preferences
+# Report writing
 
-- Minimum figure share per report section: 40 %, as a floor. Tables count as
-  text, and so does a figure drawn as sentences (running-text lines cover at
-  least 25 % of its box). The front matter, reference lists and table
-  appendices are exempt. (2026-12-11; 60 % made reports disjointed.)
-- Reading face: XCharter (`XCharter`, `newtxmath` with `charter`), Source Sans
-  for headings and labels, Inconsolata for code. Figures use the same face
-  (see the scientific-plotting preferences). (2026-11-13)
-- I read a study's plotbook before its report.
-- Standard results cite the Review of Particle Physics as the authority, and
-  also my coursework where it covers the result, because that is where I
-  learned it. Particle properties (masses, widths, branching fractions) come
-  from the PDG Summary Tables, cited by page, not from the PDG API or its
-  SQLite database: stay on the human-facing document. (2026-11-06)
-- Pages stay upright even when a reviewer asks for landscape; I rotate the
-  view in my reader. (2026-11-03)
+- I read the plotbook first. Keep pages upright even if a reviewer requests
+  landscape. I rotate the view myself. (2026-11-03)
+- Figures must cover at least 40% of each section. Tables always count
+  as text. Count a figure as text if running text covers at least 25%
+  of its box. Exempt front matter, reference lists and table appendices. (2026-12-11)
+- Use XCharter for text and figures (`XCharter`, `newtxmath` with `charter`),
+  Source Sans for headings and labels, Inconsolata for code. See
+  [plot settings](scientific-plotting.md). (2026-11-13)
+- Cite the Review of Particle Physics for standard results and my coursework
+  wherever it covers them. Cite particle properties by page in the PDG
+  Summary Tables. Never use the API or SQLite database for them. (2026-11-06)
