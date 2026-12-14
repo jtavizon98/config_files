@@ -20,5 +20,7 @@ configuration {
 
 
 // theme.rasi is an untracked copy of a catppuccin-*.rasi theme, written by
-// ~/.scripts/toggle_colors.
-@import "theme.rasi"
+// ~/.scripts/toggle_colors. It must be loaded with @theme, not @import:
+// @import merges it over rofi's built-in default theme, whose
+// "element normal.normal" rules and Solarized background override it.
+@theme "theme.rasi"
