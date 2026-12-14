@@ -11,9 +11,9 @@ For example, `nvim/.config/nvim/init.lua` is installed as
 `~/.config/nvim/init.lua`.
 
 The `home` package contains laptop home-directory files, including `.bashrc`,
-`.vimrc`, `.bash_profile`, `.packages.txt`, and `.packages_AUR.txt`. Do not Stow
-this package on remote hosts. Their machine-specific shell files remain local
-and are not managed by this repository.
+`.vimrc`, `.bash_profile`, `.makepkg.conf`, `.packages.txt`, and
+`.packages_AUR.txt`. Do not Stow this package on remote hosts. Their
+machine-specific shell files remain local and are not managed by this repository.
 
 The application packages include:
 
@@ -103,6 +103,19 @@ paru -S --needed - < home/.packages_AUR.txt
 
 The package lists may contain packages that have been renamed or removed
 since they were created. Review any errors and update the lists as needed.
+
+### AUR build responsiveness
+
+The laptop's `~/.makepkg.conf` limits Make, GCC link-time optimization, CMake,
+Cargo and Zstandard package compression to `nproc --ignore=1` jobs (at least
+one). This leaves one logical CPU's worth of headroom, not a dedicated physical
+core. PKGBUILDs that set their own parallelism can override these defaults.
+`~/.config/pacman/makepkg.conf`, if present, takes precedence over this file.
+
+Paru runs makepkg through `nice -n 10` so builds have lower CPU priority than
+desktop applications. Direct makepkg calls use the job limits but keep their
+normal priority. Both settings apply to new builds without restarting the shell.
+Install them with `stow -n -v -t "$HOME" home paru`, then repeat without `-n`.
 
 ## Environment Ownership
 
