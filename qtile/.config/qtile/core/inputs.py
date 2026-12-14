@@ -2,7 +2,7 @@ from libqtile.backend.wayland.inputs import InputConfig
 from libqtile.config import Click, Drag
 from libqtile.lazy import lazy
 
-from core.vars import mod
+from core.vars import kb_options, mod
 
 # Touchpad Wayland id (optional local override)
 try:
@@ -30,7 +30,7 @@ def init_mouse(wayland=True):
     ]
     if wayland:
         wl_input_rules["type:keyboard"] = InputConfig(
-            kb_options="caps:swapescape",
+            kb_options=kb_options,
         )
     if wayland and touchpad_wl_id:
         # When using the Wayland backend, this can be used to configure input devices.

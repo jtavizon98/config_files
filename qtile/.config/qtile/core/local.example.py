@@ -12,9 +12,6 @@ weather_location = ["", ""]
 # Path to wallpaper image (~ for home directory)
 wallpaper = "~/Pictures/Wallpapers/wallpaper.png"
 
-# Directory containing utility scripts (e.g. powermenu, screenshot)
-scripts_dir = "~/.scripts"
-
 # Wireless network interface name (find with: ip link)
 wlan_interface = ""
 

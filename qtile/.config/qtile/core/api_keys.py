@@ -1,15 +1,17 @@
 from pathlib import Path
 
+from libqtile.log_utils import logger
+
 
 def _load_secrets():
+    """Return the OpenWeather key, or None so the bar loads without weather."""
     secrets_path = Path.home() / ".config" / "qtile" / "secrets.env"
 
     try:
         lines = secrets_path.read_text().splitlines()
-    except OSError as error:
-        raise RuntimeError(
-            f"Qtile secrets file is missing or unreadable: {secrets_path}"
-        ) from error
+    except OSError:
+        logger.warning("Qtile secrets file is missing or unreadable: %s", secrets_path)
+        return None
 
     secrets = {}
     for line in lines:
@@ -29,13 +31,9 @@ def _load_secrets():
             value = value[1:-1]
         secrets[name] = value
 
-    try:
-        return secrets["OPENWEATHER_API_KEY"]
-    except KeyError as error:
-        raise RuntimeError(
-            "OPENWEATHER_API_KEY is missing from "
-            f"{secrets_path}"
-        ) from error
+    if "OPENWEATHER_API_KEY" not in secrets:
+        logger.warning("OPENWEATHER_API_KEY is missing from %s", secrets_path)
+    return secrets.get("OPENWEATHER_API_KEY")
 
 
 open_weather = _load_secrets()

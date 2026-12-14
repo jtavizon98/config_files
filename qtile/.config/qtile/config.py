@@ -87,35 +87,23 @@ def start_once():
             capture_output=True,
         )
 
-    command = [
-        "dunst",
-        "notify-spotify",
-    ]
-    if not wayland_flag:
-        command.extend(
-            [
-                "lxsession",
-                "picom",
-                "nm-applet",
-                "blueman-applet",
-            ]
+    autostart = [["dunst"], ["notify-spotify"]]
+    if wayland_flag:
+        autostart.append(["/usr/lib/hyprpolkitagent/hyprpolkitagent"])
+    else:
+        autostart.extend(
+            [["lxsession"], ["picom"], ["nm-applet"], ["blueman-applet"]]
         )
         if touchpad_xinput_name:
-            command.append(
-                f'xinput set-prop "{touchpad_xinput_name}" '
-                '"libinput Natural Scrolling Enabled" 1'
+            autostart.append(
+                [
+                    "xinput", "set-prop", touchpad_xinput_name,
+                    "libinput Natural Scrolling Enabled", "1",
+                ]
             )
-    else:
-        command.extend(["/usr/lib/hyprpolkitagent/hyprpolkitagent"])
-    command = [line + " & " for line in command]
-    command_str = "".join(command)
-    subprocess.Popen(
-        command_str,
-        shell=True,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        preexec_fn=os.setpgrp,
-    )
+    # qtile.spawn logs "couldn't find ..." for missing programs.
+    for command in autostart:
+        qtile.spawn(command)
 
 
 # If things like steam games want to auto-minimize themselves when losing

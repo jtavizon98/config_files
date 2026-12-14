@@ -1,5 +1,3 @@
-import os
-
 from libqtile.config import Key
 from libqtile.lazy import lazy
 
@@ -9,9 +7,9 @@ from core.vars import (
     launcher,
     mod,
     music_player,
-    script_path,
     terminal,
 )
+from core.widgets import next_keyboard_layout
 
 # from libqtile.utils import guess_terminal
 
@@ -63,7 +61,7 @@ _wayland_keys = [
     Key(
         [],
         "Print",
-        lazy.spawn(f"screenshot"),
+        lazy.spawn("screenshot"),
         desc="Screen grab",
     ),
     # Lock screen
@@ -189,20 +187,19 @@ def init_keys(groups, wayland=True):
         Key([mod], "q", lazy.window.kill(), desc="Kill focused window"),
         Key([mod, "control"], "r", lazy.reload_config(), desc="Reload the config"),
         Key([mod, "control"], "q", lazy.shutdown(), desc="Shutdown Qtile"),
-        Key([mod], "r", lazy.spawncmd(), desc="Spawn a command using a prompt widget"),
-        # Move windows between left/right columns or move up/down in current stack.
-        # Moving out of range in Columns layout will create new column.
+        Key([mod], "r", lazy.spawn("rofi -show run"), desc="Run a command"),
+        # Swap windows between the main and stack panes, or move up/down the stack.
         Key(
             [mod, "shift"],
             "h",
-            lazy.layout.shuffle_left(),
-            desc="Move window to the left",
+            lazy.layout.swap_left(),
+            desc="Swap window with the pane to the left",
         ),
         Key(
             [mod, "shift"],
             "l",
-            lazy.layout.shuffle_right(),
-            desc="Move window to the right",
+            lazy.layout.swap_right(),
+            desc="Swap window with the pane to the right",
         ),
         Key([mod, "shift"], "j", lazy.layout.shuffle_down(), desc="Move window down"),
         Key([mod, "shift"], "k", lazy.layout.shuffle_up(), desc="Move window up"),
@@ -219,22 +216,11 @@ def init_keys(groups, wayland=True):
             lazy.function(move_window_to_screen, offset=1),
             desc="Move current window to next screen",
         ),
-        # Grow windows. If current window is on the edge of screen and direction
-        # will be to screen edge - window would shrink.
-        Key(
-            [mod, "control"],
-            "h",
-            lazy.layout.grow_left(),
-            desc="Grow window to the left",
-        ),
-        Key(
-            [mod, "control"],
-            "l",
-            lazy.layout.grow_right(),
-            desc="Grow window to the right",
-        ),
-        Key([mod, "control"], "j", lazy.layout.grow_down(), desc="Grow window down"),
-        Key([mod, "control"], "k", lazy.layout.grow_up(), desc="Grow window up"),
+        # Resize: h/l change the main pane's width, j/k the focused window.
+        Key([mod, "control"], "h", lazy.layout.shrink_main(), desc="Shrink main pane"),
+        Key([mod, "control"], "l", lazy.layout.grow_main(), desc="Grow main pane"),
+        Key([mod, "control"], "j", lazy.layout.shrink(), desc="Shrink focused window"),
+        Key([mod, "control"], "k", lazy.layout.grow(), desc="Grow focused window"),
         Key([mod], "n", lazy.layout.normalize(), desc="Reset all window sizes"),
         Key(
             [mod],
@@ -242,15 +228,11 @@ def init_keys(groups, wayland=True):
             lazy.layout.maximize(),
             desc="Toggle window between minimum and maximum sizes",
         ),
-        # Toggle between split and unsplit sides of stack.
-        # Split = all windows displayed
-        # Unsplit = 1 window displayed, like Max layout, but still with
-        # multiple stack panes
         Key(
             [mod, "shift"],
             "Return",
-            lazy.layout.toggle_split(),
-            desc="Toggle between split and unsplit sides of stack",
+            lazy.layout.flip(),
+            desc="Move the main pane to the other side",
         ),
         # Switch focus between monitors
         Key([mod], "period", lazy.next_screen(), desc="Move focus to next monitor"),
@@ -259,7 +241,7 @@ def init_keys(groups, wayland=True):
         Key(
             [mod, "shift"],
             "q",
-            lazy.spawn(os.path.join(script_path, "powermenu")),
+            lazy.spawn("powermenu"),
             desc="Display power menu",
         ),
         # Shut down system
@@ -276,13 +258,13 @@ def init_keys(groups, wayland=True):
             [mod, "shift"],
             "s",
             lazy.spawn("rofimoji -f latin-1_supplement -r Special"),
-            desc="Show emoji picker",
+            desc="Show special character picker",
         ),
         # Change keyboard layout
         Key(
             [mod],
             "space",
-            lazy.widget["keyboardlayout"].next_keyboard(),
+            lazy.function(next_keyboard_layout),
             desc="Next keyboard layout",
         ),
         # Function Keys

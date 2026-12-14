@@ -1,11 +1,11 @@
-import os
-
 from libqtile import bar, qtile
+from libqtile.lazy import lazy
+from libqtile.widget.keyboardlayout import KeyboardLayout
 from qtile_extras import widget
 
 from core import api_keys
 from core.colors import catppuccin
-from core.vars import launcher, location, script_path
+from core.vars import kb_options, launcher, location
 
 # Wireless interface (optional local override)
 try:
@@ -24,6 +24,55 @@ decorations_group = {
         )
     ]
 }
+
+
+def next_keyboard_layout(qtile):
+    """Switch layout and keep every bar's KeyboardLayout widget in step.
+
+    On Wayland each widget remembers the layout it last set, so switching
+    through one widget leaves the others showing a stale layout.
+    """
+    layout_widgets = [
+        w for w in qtile.widgets_map.values() if isinstance(w, KeyboardLayout)
+    ]
+    if not layout_widgets:
+        return
+    first, *others = layout_widgets
+    first.next_keyboard()
+    current = first.backend.get_keyboard()
+    for w in others:
+        w.backend.set_keyboard(current, w.option)
+        w.tick()
+
+
+def _weather_widgets():
+    if not api_keys.open_weather:
+        return []
+    return [
+        widget.OpenWeather(
+            background=catppuccin["sapphire"],
+            foreground=catppuccin["surface0"],
+            app_key=api_keys.open_weather,
+            location=location[0],
+            format="{icon} {location_city} {main_temp:.0f}°{units_temperature}",
+            fmt=" {}",
+            mouse_callbacks={
+                "Button1": lambda: qtile.spawn(
+                    f"xdg-open https://openweathermap.org/city/{location[1]}"
+                )
+            },
+            **decorations_group,
+        ),
+        widget.TextBox(
+            text="|",
+            background=catppuccin["sapphire"],
+            foreground=catppuccin["overlay1"],
+            font="Ubuntu Mono",
+            padding=5,
+            fontsize=24,
+            **decorations_group,
+        ),
+    ]
 
 
 def init_widgets():
@@ -96,29 +145,7 @@ def init_widgets():
             **decorations_group,
         ),
         widget.Spacer(background="ffffff00", length=bar.STRETCH),
-        widget.OpenWeather(
-            background=catppuccin["sapphire"],
-            foreground=catppuccin["surface0"],
-            app_key=api_keys.open_weather,
-            location=location[0],
-            format="{icon} {location_city} {main_temp:.0f}°{units_temperature}",
-            fmt=" {}",
-            mouse_callbacks={
-                "Button1": lambda: qtile.spawn(
-                    f"xdg-open https://openweathermap.org/city/{location[1]}"
-                )
-            },
-            **decorations_group,
-        ),
-        widget.TextBox(
-            text="|",
-            background=catppuccin["sapphire"],
-            foreground=catppuccin["overlay1"],
-            font="Ubuntu Mono",
-            padding=5,
-            fontsize=24,
-            **decorations_group,
-        ),
+        *_weather_widgets(),
         widget.Clock(
             background=catppuccin["sapphire"],
             foreground=catppuccin["surface0"],
@@ -129,21 +156,6 @@ def init_widgets():
             **decorations_group,
         ),
         widget.Spacer(background="ffffff00", length=bar.STRETCH),
-        widget.Pomodoro(
-            background=catppuccin["red"],
-            color_inactive=catppuccin["surface0"],
-            color_active=catppuccin["surface0"],
-            color_break=catppuccin["surface0"],
-            font="UbuntuMono Nerd Font",
-            fmt=" {} ",
-            prefix_inactive=" ",
-            prefix_active="󰔟 ",
-            prefix_paused="󱦠 ",
-            prefix_break=" ",
-            prefix_long_break=" ",
-            **decorations_group,
-        ),
-        widget.Spacer(background="ffffff00", length=3),
         widget.Bluetooth(
             adapter_format=" {powered} {discovery} {name}   ",
             adapter_paths=[],
@@ -163,19 +175,8 @@ def init_widgets():
         widget.Wlan(
             background=catppuccin["lavender"],
             foreground=catppuccin["surface0"],
-            format=" 󰖩  ",
+            format=" 󰖩  {percent:2.0%} ",
             disconnected_message=" 󰖪  ",
-            interface=wlan_interface,
-            update_interval=5,
-            mouse_callbacks={"Button1": lambda: qtile.spawn("networkmanager_dmenu")},
-            **decorations_group,
-        ),
-        widget.Wlan(
-            background=catppuccin["lavender"],
-            foreground=catppuccin["surface0"],
-            fmt="{} ",
-            format="{percent:2.0%}",
-            disconnected_message="",
             interface=wlan_interface,
             update_interval=5,
             mouse_callbacks={"Button1": lambda: qtile.spawn("networkmanager_dmenu")},
@@ -184,6 +185,8 @@ def init_widgets():
         widget.Spacer(background="ffffff00", length=3),
         widget.KeyboardLayout(
             configured_keyboards=["us", "latam", "de"],
+            option=kb_options,
+            mouse_callbacks={"Button1": lazy.function(next_keyboard_layout)},
             display_map={"us": "US", "latam": "ES", "de": "DE"},
             fmt=" 󰌌  {} ",
             foreground=catppuccin["surface0"],
@@ -215,7 +218,7 @@ def init_widgets():
             foreground=catppuccin["red"],
             background=catppuccin["crust"],
             mouse_callbacks={
-                "Button1": lambda: qtile.spawn(os.path.join(script_path, "powermenu"))
+                "Button1": lambda: qtile.spawn("powermenu")
             },
             padding=0,
             fontsize=24,

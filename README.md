@@ -165,8 +165,9 @@ chmod 600 ~/.config/qtile/core/local.py
 ```
 
 Edit `~/.config/qtile/core/local.py` and set your weather location,
-wallpaper path, scripts directory, network interface, and touchpad
-identifiers.
+wallpaper path, network interface, and touchpad identifiers. The Qtile config
+puts `~/.local/bin` and `~/.scripts` on `PATH` and launches helper scripts by
+name.
 
 The example remains in the repository and is excluded from Stow. The local
 file is a regular file under `~/.config`, not a symlink into this repository.
@@ -178,7 +179,8 @@ cp qtile/.config/qtile/secrets.env.example ~/.config/qtile/secrets.env
 chmod 600 ~/.config/qtile/secrets.env
 ```
 
-Set `OPENWEATHER_API_KEY` in the file.
+Set `OPENWEATHER_API_KEY` in the file. Without it Qtile logs a warning and
+the bar omits the weather widget.
 
 ### Tmux environment
 
