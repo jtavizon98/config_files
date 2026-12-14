@@ -1,12 +1,8 @@
+// Colours come from the untracked nmdm-colors.rasi, written by
+// ~/.scripts/toggle_colors.
+@import "nmdm-colors.rasi"
+
 * {
-    bg-col: #24273a;
-    bg-col-light: #24273a;
-    border-col: #f5bde6;
-    selected-col: #24273a;
-    blue: #8aadf4;
-    fg-col: #cad3f5;
-    fg-col2: #ed8796;
-    grey: #6e738d;
 
     width: 600;
     // font: "JetBrainsMono Nerd Font 14";

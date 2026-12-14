@@ -27,16 +27,13 @@
     width = 300
 
     # The maximum height of a single notification, excluding the frame.
-    height = 80
+    height = (0, 80)
 
     # Position the notification in the top right corner
     origin = top-right
 
     # Offset from the origin
-    offset = 20x50
-
-    # Scale factor. It is auto-detected if value is 0.
-    scale = 0
+    offset = (20, 50)
 
     # Maximum number of notification (0 means no limit)
     notification_limit = 0
@@ -51,8 +48,6 @@
     # Show how many messages are currently hidden (because of
     # notification_limit).
     indicate_hidden = yes
-
-    transparency = 5
 
     # Draw a line of "separator_height" pixel height between two
     # notifications.
@@ -73,7 +68,7 @@
     frame_width = 2
 
     # Defines color of the frame around the notification window.
-    frame_color = "#CBA6F7"
+    frame_color = "#C6A0F6"
 
     # Define a color for the separator.
     # possible values are:
@@ -193,20 +188,14 @@
 
     ### Misc/Advanced ###
 
-    # dmenu path.
-    dmenu = /usr/bin/dmenu -p dunst:
+    # Menu for notification actions and URLs.
+    dmenu = rofi -dmenu -p dunst
 
     # Browser for opening urls in context menu.
     browser = /usr/bin/xdg-open
 
     # Always run rule-defined scripts, even if the notification is suppressed
     always_run_script = true
-
-    # Define the title of the windows spawned by dunst
-    title = Dunst
-
-    # Define the class of the windows spawned by dunst
-    class = Dunst
 
     # Define the corner radius of the notification window
     # in pixel size. If the radius is 0, you have no rounded
@@ -230,18 +219,6 @@
 
     # Set this to true to use X11 output on Wayland.
     force_xwayland = false
-
-    ### Legacy
-
-    # Use the Xinerama extension instead of RandR for multi-monitor support.
-    # This setting is provided for compatibility with older nVidia drivers that
-    # do not support RandR and using it on systems that support RandR is highly
-    # discouraged.
-    #
-    # By enabling this setting dunst will not be able to detect when a monitor
-    # is connected or disconnected which might break follow mode if the screen
-    # layout changes.
-    force_xinerama = false
 
     ### mouse
 

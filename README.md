@@ -25,7 +25,6 @@ The application packages include:
 - `dunst`
 - `environment`
 - `fontconfig`
-- `gtk`
 - `herdr`
 - `hypr`
 - `matplotlib`
@@ -340,6 +339,7 @@ move it there if an install or update adds it to `settings.json`.
 
 - Wyspr's `secrets.env` remains local and should use mode `0600`.
 - GTK bookmarks (`~/.config/gtk-3.0/bookmarks`) are local only.
+- Theme files are generated, not tracked; see [Theme](#theme).
 - OpenCode's `node_modules` and package metadata remain local.
 - The separate `~/.scripts` repository is not managed here.
 
@@ -360,6 +360,24 @@ When migrating an existing installation, copy private file contents to their
 final paths before restowing, remove obsolete symlinks, then run `stow -n -v`
 before applying `stow -v`. Generated `__pycache__` directories should not be
 stowed.
+
+## Theme
+
+`~/.scripts/toggle_colors` switches between Catppuccin Macchiato (dark) and
+Latte (light). Terminals (Alacritty and tmux) deliberately use the darker Mocha
+in dark mode; this was chosen on 2026-12-14, so keep it when changing themes.
+The tracked configs include small untracked files that only the script writes,
+so toggling never modifies this repository:
+
+- Alacritty: `~/.config/alacritty/theme.toml`
+- Rofi: `~/.config/rofi/theme.rasi` and `~/.config/rofi/nmdm-colors.rasi`
+- Hyprlock: `~/.config/hypr/theme.conf`
+- Zathura: `~/.config/zathura/theme` (recolor only)
+- Tmux: `~/.config/tmux/theme.conf`
+- Dunst: `~/.config/dunst/dunstrc.d/90-theme.conf`
+- GTK: `~/.config/gtk-3.0/settings.ini` and `~/.config/gtk-4.0/settings.ini`
+
+After stowing on a new machine, create them once with `toggle_colors dark`.
 
 ## Audio routing
 

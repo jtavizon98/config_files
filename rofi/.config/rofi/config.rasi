@@ -19,4 +19,6 @@ configuration {
 }
 
 
-@theme "catppuccin-macchiato"
+// theme.rasi is an untracked copy of a catppuccin-*.rasi theme, written by
+// ~/.scripts/toggle_colors.
+@import "theme.rasi"
