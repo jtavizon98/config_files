@@ -7,7 +7,8 @@ done
 unset path_entry
 export PATH
 
-# ranger :terminal command
+# ranger :terminal command. Qtile starts from this shell (qinit), so its apps
+# inherit it here; environment.d covers systemd-activated apps.
 export TERMCMD=alacritty
 
 # 1. Exit if not running interactively
@@ -16,6 +17,9 @@ export TERMCMD=alacritty
 # 2. Shell Options
 shopt -s checkwinsize
 shopt -s histappend
+HISTSIZE=100000
+HISTFILESIZE=200000
+HISTCONTROL=ignoreboth:erasedups
 shopt -s expand_aliases
 
 # 3. Completion
