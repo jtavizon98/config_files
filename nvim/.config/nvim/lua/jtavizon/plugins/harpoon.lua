@@ -37,7 +37,7 @@ return {
 			toggle_telescope(harpoon:list())
 		end, { desc = "Open harpoon window" })
 
-		vim.keymap.set("n", "<leader>hh", function()
+		vim.keymap.set("n", "<leader>A", function()
 			harpoon.ui:toggle_quick_menu(harpoon:list())
 		end, { desc = "Open harpoon quick menu" })
 	end,

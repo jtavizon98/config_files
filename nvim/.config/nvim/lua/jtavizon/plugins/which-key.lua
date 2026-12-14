@@ -10,7 +10,6 @@ return {
         wk.add({
             { "<leader>e", group = "Explorer", icon = "󰙅" },
             { "<leader>f", group = "Find", icon = "󰈞" },
-            { "<leader>h", group = "Harpoon", icon = "󱡀" },
             { "<leader>w", group = "Workspace", icon = "󰞏" },
             { "<leader>c", group = "Code", icon = "󰌞" },
             { "<leader>d", group = "Diagnostics", icon = "󰒖" },

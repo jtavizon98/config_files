@@ -10,6 +10,13 @@ return {
     config = function()
         local capabilities = require("cmp_nvim_lsp").default_capabilities()
 
+        -- Open the diagnostic under the cursor after [d / ]d.
+        local function show_diagnostic_float(diagnostic, bufnr)
+            if diagnostic then
+                vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false, border = "rounded" })
+            end
+        end
+
         vim.api.nvim_create_autocmd("LspAttach", {
             group = vim.api.nvim_create_augroup("UserLspConfig", {}),
             callback = function(ev)
@@ -38,12 +45,12 @@ return {
 
                 opts.desc = "Go to previous diagnostic"
                 vim.keymap.set("n", "[d", function()
-                    vim.diagnostic.goto_prev({ float = { border = "rounded" } })
+                    vim.diagnostic.jump({ count = -1, on_jump = show_diagnostic_float })
                 end, opts)
 
                 opts.desc = "Go to next diagnostic"
                 vim.keymap.set("n", "]d", function()
-                    vim.diagnostic.goto_next({ float = { border = "rounded" } })
+                    vim.diagnostic.jump({ count = 1, on_jump = show_diagnostic_float })
                 end, opts)
 
                 opts.desc = "Show documentation"
@@ -57,6 +64,13 @@ return {
         vim.api.nvim_create_autocmd("LspDetach", {
             group = vim.api.nvim_create_augroup("UserLspConfigDetach", {}),
             callback = function(ev)
+                -- Keep the maps while another client (e.g. texlab + ltex) is attached.
+                local remaining = vim.tbl_filter(function(client)
+                    return client.id ~= ev.data.client_id
+                end, vim.lsp.get_clients({ bufnr = ev.buf }))
+                if #remaining > 0 then
+                    return
+                end
                 local mappings = { "gd", "gI", "gt", "<leader>ca", "<leader>rn", "<leader>db", "<leader>dl", "[d", "]d", "K", "<leader>rs" }
                 for _, mapping in ipairs(mappings) do
                     pcall(vim.keymap.del, "n", mapping, { buffer = ev.buf })

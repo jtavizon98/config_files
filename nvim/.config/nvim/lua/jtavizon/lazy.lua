@@ -25,4 +25,8 @@ require("lazy").setup({
     change_detection = {
         notify = false,
     },
+    -- No plugin needs luarocks; this silences the hererocks health errors.
+    rocks = {
+        enabled = false,
+    },
 })

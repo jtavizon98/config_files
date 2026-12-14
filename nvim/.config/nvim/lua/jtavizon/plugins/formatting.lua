@@ -41,7 +41,7 @@ return {
                 markdown = { "prettier" },
                 lua = { "stylua" },
                 python = { "isort", "black" },
-                latex = { "latexindent" },
+                tex = { "latexindent" },
             },
             format_on_save = format_options,
         })
