@@ -20,6 +20,13 @@ return {
         vim.api.nvim_create_autocmd("LspAttach", {
             group = vim.api.nvim_create_augroup("UserLspConfig", {}),
             callback = function(ev)
+                -- Neovim points formatexpr at the LSP, which makes gq run the server's
+                -- formatter instead of wrapping text. Keep gq as built-in wrapping;
+                -- code formatting stays on conform (<leader>mp and on save).
+                if vim.bo[ev.buf].formatexpr == "v:lua.vim.lsp.formatexpr()" then
+                    vim.bo[ev.buf].formatexpr = ""
+                end
+
                 local opts = { noremap = true, silent = true, buffer = ev.buf }
 
                 opts.desc = "Go to definition"

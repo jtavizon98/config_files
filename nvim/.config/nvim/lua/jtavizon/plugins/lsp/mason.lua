@@ -35,7 +35,7 @@ return {
                 "isort",
                 "black",
                 "pylint",
-                "latexindent",
+                -- latexindent comes from TeX Live (texlive-binextra), the same copy agents run.
                 -- Linters
                 "shellcheck",
             },
