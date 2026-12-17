@@ -40,3 +40,9 @@ resume_agents_on_restore = true
 [experimental]
 allow_nested = false
 pane_history = false
+
+[remote]
+# Use ~/.ssh/config unchanged so `herdr --remote` reuses the same
+# ~/.ssh/master-%C control master as plain `ssh`, instead of a private
+# per-attach socket that asks for the password again.
+manage_ssh_config = false
