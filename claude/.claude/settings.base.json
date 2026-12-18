@@ -75,5 +75,8 @@
   "theme": "dark-ansi",
   "preferredNotifChannel": "terminal_bell",
   "autoContinueAtUsageLimit": false,
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "sonnet"
+  }
 }

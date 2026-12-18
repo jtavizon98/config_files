@@ -264,6 +264,9 @@ Claude context defaults limit successful shell output to 12,000 inline
 characters; larger output remains available in the file Claude Code names.
 `modelSettings` gives Opus 5.5 a 300,000-token auto-compact window with high
 effort and the other listed models a 1,000,000-token window.
+Subagents launched without an explicit model run on Sonnet
+(`env.CLAUDE_CODE_SUBAGENT_MODEL`); an agent definition or an explicit `model`
+argument overrides it.
 Per-model windows require Claude Code 2.1.288 or later. `/context` shows the
 effective window; a CLI or environment override can take precedence.
 
