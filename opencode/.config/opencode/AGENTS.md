@@ -61,7 +61,7 @@ broad reviews.
   a physics judgment. Use **Opus high** and **GPT-6.1 Sol xhigh** (Jairo
   chose 6.1 over 6.2 on 2026-12-11), each in a fresh session on every pass,
   including the final one. Report unreachable providers without substitution.
-- For substantial explanations, confirm the reader brief and choose suitable
+- For substantial explanations, recover or settle the reader brief and choose suitable
   effort. Use `grilling` where required and check the result against the
   decision record. Have a separate read-only copy-reviewer check substantial
   writing for structure and voice. Use the configured reviewer if available,
@@ -85,9 +85,13 @@ tool. Use the shell only when no native route reaches a cheaper suitable
 model from another family, a different-family reviewer or a required capability.
 Never use the shell to change effort for a native model.
 
-- OpenAI subscription via OpenCode: list IDs with `opencode models`, then
-  `opencode run -m 'openai/<model>#<effort>' '<brief>'`.
-  Omit `#<effort>` for the provider default.
+- For OpenAI shell dispatch use Codex. Check the target client's model
+  list for the exact ID and effort. Run
+  `codex exec -m <model> -c model_reasoning_effort=<effort> '<brief>'`.
+  Use bare IDs such as `gpt-6.3-astra`. Omit the effort override for a
+  requested default and use `--sandbox read-only` for reviewers. Check
+  the reported route. If unavailable, report the gap and follow the
+  escalation rules. Never silently substitute a model or client.
 - Claude from another harness: `claude -p --model <model> --effort <level> '<brief>'`.
 - Run in the delegate's owned directory with the same brief, ownership and
   permissions. Report the route and verify the delegate's evidence.
