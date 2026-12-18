@@ -135,15 +135,21 @@ keep virtual environments and toolchain setup owned by the relevant project.
 ## Updating Configurations
 
 Edit the files in `~/.dotfiles`; the installed files in `$HOME` are
-symlinks. Review and commit changes normally with Git:
+symlinks (except `~/.claude/settings.json`, see [Claude Code](#claude-code)).
+Review and commit changes with Git, staging explicit paths:
 
 ```bash
 git status
 git diff
-git add .
+git add <paths>
 git commit
 git push
 ```
+
+This repository is public. Each clone has a pre-push leak scan (gitleaks plus
+private patterns, installed per clone from the owner's private tooling); it
+holds any push whose outgoing commits contain secrets or private hosts, paths
+or names. Never bypass it with `--no-verify`.
 
 To add another configuration, create a package directory and mirror its
 destination under `$HOME`. For example:
@@ -213,12 +219,13 @@ The tracked `env.sh` is installed by Stow. The example is not installed, and
 
 `~/.claude` is a mixed directory: Claude Code writes credentials, sessions,
 history, and caches there at runtime, and Stow links the tracked files
-alongside them. Only three entries come from this repository:
+alongside them. These entries come from this repository:
 
 ```text
-~/.claude/CLAUDE.md     -> claude/.claude/CLAUDE.md
-~/.claude/settings.json -> claude/.claude/settings.json
-~/.claude/skills        -> claude/.claude/skills -> agent-skills/.agents/skills
+~/.claude/CLAUDE.md          -> claude/.claude/CLAUDE.md
+~/.claude/settings.base.json -> claude/.claude/settings.base.json
+~/.claude/settings-sync      -> claude/.claude/settings-sync
+~/.claude/skills             -> claude/.claude/skills -> agent-skills/.agents/skills
 ```
 
 The `skills` link exposes the shared agent skills to Claude Code without a
@@ -228,22 +235,42 @@ Because `~/.claude` already exists as a real directory, Stow descends into it
 and links only those entries; it does not replace the directory. Everything
 else there is local runtime state and is excluded by `.gitignore`.
 
-Machine-specific overrides belong in `~/.claude/settings.local.json`, which is
-a regular local file and is never stowed. OpenCode is the authoritative harness:
+`~/.claude/settings.json` is a private regular file (mode `0600`) on each host,
+not a link. Claude Code writes host state into it: `autoMode` classifier
+context (read only from user or managed settings), plugin choices and
+per-model effort. `settings.base.json` holds the portable settings
+and owns its keys; `settings-sync apply` merges it over the live file, keeping
+host-local keys, and `settings-sync check` reports a live file that is still a
+link or disagrees with the base. `settings-sync local` lists the host-local key
+paths; promote one by copying it into `settings.base.json`. On a new host, run
+`~/.claude/settings-sync apply` after stowing. A host that still links
+`settings.json` replaces the link with a private copy before pulling the
+rename to `settings.base.json`, then stows and applies:
+
+```bash
+f=~/.claude/settings.json
+cp --remove-destination "$(readlink -f "$f")" "$f" && chmod 600 "$f"
+```
+
+`~/.claude/settings.local.json` is project-local settings for sessions started
+in `~` only, so host-wide settings and hooks do not belong there.
+
+OpenCode is the authoritative harness:
 the global `CLAUDE.md` imports `~/.config/opencode/AGENTS.md`, while per-project
 `CLAUDE.md` files link to their repository's `AGENTS.md`. Claude-specific
 settings remain here only to support it as a fallback harness.
 
 Claude context defaults limit successful shell output to 12,000 inline
 characters; larger output remains available in the file Claude Code names.
-Opus 5.5 uses a 400,000-token auto-compact window in `modelSettings`, alongside
-its existing high effort. Other models keep their own compaction defaults.
+`modelSettings` gives Opus 5.5 a 300,000-token auto-compact window with high
+effort and the other listed models a 1,000,000-token window.
 Per-model windows require Claude Code 2.1.288 or later. `/context` shows the
 effective window; a CLI or environment override can take precedence.
 
 Use a fresh session to verify the window and settings validation. To roll back,
-remove `bashOutputMaxChars` and Opus's `autoCompactWindow` keys, preserving its
-`effortLevel`; this restores the harness defaults. For a one-launch window
+remove `bashOutputMaxChars` and the `autoCompactWindow` keys from the base,
+preserving Opus's `effortLevel`, then delete them from each live file;
+`settings-sync apply` does not remove keys. For a one-launch window
 override, use `claude --autocompact auto`.
 
 ### Codex configuration
@@ -300,8 +327,11 @@ Claude Code. The shared scientific skills live in the public
 checked out as the submodule `agent-skills/.agents/scientific-agents`; each
 entry in `skills/` is a relative link `../scientific-agents/skills/<name>`.
 Edit, commit and push those skills in the submodule, then commit the new
-submodule revision here. `frontend-design` is Anthropic's official plugin,
-installed in Claude Code with
+submodule revision here in the same session; a feature-branch push leaves the
+pin alone. On every other host, check that the submodule is clean, then run
+`git pull --ff-only` and `git submodule update` here.
+
+`frontend-design` is Anthropic's official plugin, installed in Claude Code with
 `claude plugin install frontend-design@claude-plugins-official`; Codex and
 OpenCode do not see it.
 Clone with `git clone --recurse-submodules`, or run `git submodule update
@@ -344,9 +374,8 @@ local, ignored by Git and Stow, and must not be moved into repository history.
 Agent integrations are installed per host with `herdr integration install
 <agent>` and stay local. For Claude Code, Herdr writes
 `~/.claude/hooks/herdr-agent-state.sh` and a `SessionStart` hook with an
-absolute path; reinstalling re-adds that exact entry. Keep the hook in the
-untracked `~/.claude/settings.local.json`, not the tracked `settings.json`, and
-move it there if an install or update adds it to `settings.json`.
+absolute path; reinstalling re-adds that exact entry. It is a host-local key of
+the private `~/.claude/settings.json`; keep it out of `settings.base.json`.
 
 ### Other local files
 

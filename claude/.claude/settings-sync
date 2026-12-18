@@ -1,0 +1,77 @@
+#!/usr/bin/env bash
+# Merge the tracked portable Claude Code settings into the private live file.
+#
+# settings.base.json (tracked) owns its keys. ~/.claude/settings.json is a
+# private regular file: the base merged over host-local keys that Claude Code
+# or the host adds (autoMode, Herdr hooks, plugins, model effort). Claude Code
+# reads autoMode only from user or managed settings, so those keys cannot move
+# to a project file.
+#
+#   settings-sync check   exit 1 if the live file is a link or a base value differs
+#   settings-sync local   list host-local key paths (names only, no values)
+#   settings-sync apply   merge the base into the live file (mode 0600)
+#
+# Objects merge recursively; arrays and scalars from the base replace the live
+# value. To promote a host-local setting, copy it into settings.base.json.
+set -euo pipefail
+
+base=$(dirname -- "$(readlink -f -- "$0")")/settings.base.json
+live=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json
+
+# Key paths of base leaves (scalars or arrays under objects), joined with dots.
+leaves='[paths(type != "object") | select(all(.[]; type == "string"))]'
+
+if [ -L "$live" ] && [ ! -e "$live" ]; then
+    echo "claude settings: $live is a dangling link; restore its content from Git" \
+        "history into a regular file before running settings-sync" >&2
+    exit 1
+fi
+
+live_json() {
+    if [ -e "$live" ]; then jq . "$live"; else echo '{}'; fi
+}
+
+differing() {
+    jq -r -n --argjson live "$(live_json)" --slurpfile base "$base" \
+        "\$base[0] | $leaves[] | . as \$p
+         | select((\$live | getpath(\$p)) != (\$base[0] | getpath(\$p))) | join(\".\")"
+}
+
+case ${1:-} in
+check)
+    status=0
+    if [ -L "$live" ]; then
+        echo "claude settings: $live is a link; run settings-sync apply"
+        status=1
+    fi
+    paths=$(differing)
+    if [ -n "$paths" ]; then
+        echo "claude settings: live values differ from settings.base.json:"
+        printf '  %s\n' $paths
+        echo "  apply the base (settings-sync apply) or promote the live value"
+        status=1
+    fi
+    exit $status
+    ;;
+local)
+    jq -r -n --argjson live "$(live_json)" --slurpfile base "$base" \
+        "\$live | $leaves[] | . as \$p | select((\$base[0] | getpath(\$p)) == null) | join(\".\")"
+    ;;
+apply)
+    merged=$(jq -s '.[0] * .[1]' <(live_json) "$base")
+    paths=$(differing)
+    if [ -L "$live" ] || [ ! -e "$live" ] || [ -n "$paths" ]; then
+        if [ -e "$live" ] && [ ! -L "$live" ]; then
+            (umask 077; cp -- "$live" "$live.bak")
+        fi
+        tmp=$(umask 077; mktemp "$live.XXXXXX")
+        printf '%s\n' "$merged" > "$tmp"
+        mv -f -- "$tmp" "$live"
+        echo "claude settings: applied base to $live${paths:+ (}$(echo $paths)${paths:+)}"
+    fi
+    ;;
+*)
+    sed -n '2,16s/^# \{0,1\}//p' "$0"
+    exit 2
+    ;;
+esac
