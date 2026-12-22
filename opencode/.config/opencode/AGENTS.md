@@ -58,9 +58,10 @@ broad reviews.
   mathematics and numerical reviews.
 - Before relying on physics or numerical conclusions, require `council`
   review and human domain approval. Implementation alone need not involve
-  a physics judgment. Use **Opus high** and **GPT-6.1 Sol xhigh** (Jairo
-  chose 6.1 over 6.2 on 2026-12-11), each in a fresh session on every pass,
-  including the final one. Report unreachable providers without substitution.
+  a physics judgment. Use **Claude Opus 5.6 high** (`claude-opus-5-6`) and
+  **GPT-6.3 Astra high** (`gpt-6.3-astra`), each in a fresh session on every
+  pass, including the final one. Verify the effective model and effort.
+  Report unreachable providers or named models and leave their seats empty.
 - For substantial explanations, recover or settle the reader brief and choose suitable
   effort. Use `grilling` where required and check the result against the
   decision record. Have a separate read-only copy-reviewer check substantial
